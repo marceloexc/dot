@@ -150,6 +150,7 @@ Finally, reload the init file after tangling everything so that we don't have to
    number, and restore the default value after initialization.
 
    #+begin_src emacs-lisp :tangle early-init.el
+     ;; -*- lexical-binding: t; -*-
      (setq gc-cons-threshold most-positive-fixnum)
      (add-hook 'after-init-hook
                (lambda ()
