@@ -3,7 +3,7 @@ See the above repository for updates as well as full license text. */
 
 /* Show sidebar only when the cursor is over it.
    The border controlling sidebar width will be removed so you'll need to modify
-   these values to change width. 
+   these values to change width.
    By default the internal layout of sidebar changes when hovered, but this can
    be changed by setting pref "userchrome.autohide-sidebar.static-layout.enabled" to true
  */
@@ -15,17 +15,17 @@ See the above repository for updates as well as full license text. */
    See: https://firefox-source-docs.mozilla.org/devtools-user/browser_toolbox/index.html
 */
 :where(#main-window) #browser{
-  --uc-sidebar-width: 48px;
+  --uc-sidebar-width: 40px;
   --uc-sidebar-hover-width: 300px;
+  --uc-autohide-sidebar-delay: 600ms; /* Wait 0.6s before hiding sidebar */
+  --uc-autohide-transition-duration: 115ms;
+  --uc-autohide-transition-type: linear;
+  --browser-area-z-index-sidebar: 3;
 }
 #main-window[sizemode="fullscreen"] #browser{
   --uc-sidebar-width: 1px;
 }
 #sidebar-box{
-  --uc-autohide-sidebar-delay: 100ms; /* Wait 0.6s before hiding sidebar */
-  --uc-autohide-transition-duration: 115ms;
-  --uc-autohide-transition-type: linear;
-  --browser-area-z-index-sidebar: 3;
   position: relative;
   min-width: var(--uc-sidebar-width) !important;
   width: var(--uc-sidebar-width) !important;
@@ -38,26 +38,7 @@ See the above repository for updates as well as full license text. */
     direction: rtl;
   }
 }
-
-/* macOS specific styles */
-@media (-moz-platform: macos) {
-    #TabsToolbar:not([customizing="true"]) {
-        visibility: collapse !important;
-    }
-
-    :root:not([customizing="true"]) #nav-bar:not([inFullscreen]) {
-        padding-left: 80px !important;
-    }
-
-    :root:not([customizing="true"]) #TabsToolbar .titlebar-buttonbox-container {
-        visibility: visible !important;
-        position: absolute;
-        top: 12px;
-        left: 0px;
-        display: block;
-    }
-}
-
+#sidebar-panel-header,
 .sidebar-browser-stack{
   background: inherit;
 }
@@ -69,6 +50,7 @@ See the above repository for updates as well as full license text. */
   overflow: hidden;
   color: var(--chrome-color, inherit) !important;
   padding-inline: 0 !important;
+  display: none;
 }
 
 #sidebar-header::before,
@@ -77,7 +59,10 @@ See the above repository for updates as well as full license text. */
   display: flex;
   padding-left: 8px;
 }
-
+#sidebar-panel-header{
+  box-sizing: border-box;
+}
+#sidebar-panel-header,
 #sidebar-header,
 #sidebar{
   transition: min-width var(--uc-autohide-transition-duration) var(--uc-autohide-transition-type) var(--uc-autohide-sidebar-delay) !important;
@@ -88,9 +73,11 @@ See the above repository for updates as well as full license text. */
     direction: rtl;
   }
 }
-#sidebar-box:hover > #sidebar-header,
+#sidebar-panel-header:hover + .sidebar-browser-stack > #sidebar,
+#sidebar-box:hover > #sidebar-panel-header,
 #sidebar-box:hover > #sidebar,
-#sidebar-box:hover > .sidebar-browser-stack > #sidebar{
+#sidebar-box:hover > .sidebar-browser-stack > #sidebar,
+#sidebar-container:hover ~ #sidebar-box > .sidebar-browser-stack > #sidebar{
   min-width: var(--uc-sidebar-hover-width) !important;
   transition-delay: 0ms !important;
 }
@@ -102,16 +89,16 @@ See the above repository for updates as well as full license text. */
 
 .sidebar-panel #search-box{
   -moz-appearance: none !important;
-  background-color: rgba(249,249,250,0.1) !important; 
+  background-color: rgba(249,249,250,0.1) !important;
   color: inherit !important;
 }
 
 /* Add sidebar divider and give it background */
-
+#sidebar-panel-header,
 #sidebar,
 #sidebar-header{
   background-color: inherit !important;
-  border-inline: 1px solid rgb(80,80,80);
+  border-inline: 1px solid var(--chrome-content-separator-color);
   border-inline-width: 0px 1px;
 }
 
@@ -120,7 +107,7 @@ See the above repository for updates as well as full license text. */
   border-inline-width: 1px 0px;
 }
 @media -moz-pref("sidebar.revamp") {
-  #sidebar, #sidebar-header{ border-style: none }
+  #sidebar, #sidebar-header, #sidebar-panel-header{ border-style: none }
   #sidebar-box{ padding: 0 !important; }
 }
 /* Move statuspanel to the other side when sidebar is hovered so it doesn't get covered by sidebar */
@@ -130,7 +117,7 @@ See the above repository for updates as well as full license text. */
 }
 #sidebar-box:not([positionend],[sidebar-positionend]):hover ~ #appcontent #statuspanel-label{
   margin-inline: 0px !important;
-  border-left-style: solid !important; 
+  border-left-style: solid !important;
 }
 @media -moz-pref("userchrome.autohide-sidebar.static-layout.enabled"){
   #sidebar-box{
@@ -146,6 +133,8 @@ See the above repository for updates as well as full license text. */
     width: 100%;
     transition: width var(--uc-autohide-transition-duration) var(--uc-autohide-transition-type) var(--uc-autohide-sidebar-delay);
     direction: ltr;
+    #sidebar-panel-header:hover + &,
+    #sidebar-container:hover ~ #sidebar-box > &,
     &:hover{
       transition-delay: 0ms;
       width: var(--uc-sidebar-hover-width);
@@ -166,5 +155,32 @@ See the above repository for updates as well as full license text. */
     transition-delay: 0ms !important;
   }
 }
+@media -moz-pref("userchrome.autohide-sidebar.hide-main-sidebar"){
+  :is(#sidebar-main,#sidebar-container)[sidebar-panel-open]{
+    contain: strict;
+  }
+}
 
+@media (-moz-platform: macos) {
+   #TabsToolbar:not([customizing="true"]) {
+        visibility: collapse !important;
+    }
 
+    :root:not([customizing="true"]) #nav-bar {
+        padding-left: 80px !important;
+    }
+
+    @media (display-mode: fullscreen) {
+        :root:not([customizing="true"]) #nav-bar {
+            padding-left: 0px !important;
+        }
+    }
+
+    :root:not([customizing="true"]) #TabsToolbar .titlebar-buttonbox-container {
+        visibility: visible !important;
+        position: absolute;
+        top: 12px;
+        left: 0px;
+        display: block;
+    }
+}
