@@ -183,4 +183,9 @@ See the above repository for updates as well as full license text. */
         left: 0px;
         display: block;
     }
+
+	.titlebar-buttonbox {
+		margin-inline: 16px;
+		marign-block: -1px;
+	}
 }
