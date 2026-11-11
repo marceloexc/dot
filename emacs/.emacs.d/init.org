@@ -528,6 +528,15 @@ when dragging and dropping, try to use the relative path if possible.
   (advice-add 'org-link-make-string-for-buffer
               :filter-return #'my/org--rewrite-final-file-link)
 #+end_src
+
+editorconfig mode, which comes with emacs 30 but downloads it if we don't have it available
+
+#+begin_src emacs-lisp
+  (use-package editorconfig
+    :ensure t
+    :init
+    (editorconfig-mode 1))
+#+end_src
 * Visual
 
 Pulsar and ~winpulse~ are two different pulsars. one pulses the line, the other pulses the entire window
