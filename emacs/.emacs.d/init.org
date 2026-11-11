@@ -1155,11 +1155,15 @@ Fixing macos scrolling....
 
   #+begin_src emacs-lisp
 
-  ;; Highlight uncommitted changes using VC
-  (use-package diff-hl
-    :config
-    (global-diff-hl-mode 1))
+    ;; Highlight uncommitted changes using VC
+    (use-package diff-hl
+      :config
+      (global-diff-hl-mode 1))
 
+
+    (use-package magit)
+
+    (use-package forge)
   #+end_src
 
 * Completion UI
@@ -1334,7 +1338,7 @@ Install ~undo-tree~
     (setq eglot-connect-timeout 300) 
     (setq eglot-events-buffer-config '(:size 0 :format full)))
 
-
+  (add-hook 'eglot-managed-mode-hook (lambda () (eglot-inlay-hints-mode -1)))
 
   (set-eglot-inlay-annotation-font)
 #+end_src
@@ -1387,11 +1391,9 @@ Really, all I want is just some rainbow parenthesis...
 
   (use-package js2-mode
     :ensure t
-    :mode
-    (("\\.js\\'" . js2-mode)))
-
-  (use-package rjsx-mode
-    :defer t)
+    :mode (("\\.js\\'" . js2-mode))
+    :init
+    (setq js2-strict-missing-semi-warning nil))
 
   (with-eval-after-load 'eglot
     (add-to-list 'eglot-server-programs
@@ -1479,6 +1481,13 @@ PHP!
     (define-key company-active-map (kbd "<tab>") #'company-complete-selection))
 #+end_src
 
+
+#+begin_src emacs-lisp
+  (use-package css-mode
+    :ensure nil
+    :config
+    (css-eldoc-enable))
+#+end_src
 Having a web server available within Emacs
 
 #+begin_src emacs-lisp
@@ -1683,6 +1692,31 @@ I like ~agent-shell~ the most
 #+begin_src emacs-lisp
   (use-package agent-shell
     :ensure t)
+
+  ;; dont store transcripts inside of /.transcripts/*...
+  ;; put them in my emacs directory instead
+  (defun exc/agent-shell-dot-subdir (subdir)
+    (let* ((cwd (string-remove-suffix "/" (agent-shell-cwd)))
+           (sanitized (replace-regexp-in-string "/" "-" (string-remove-prefix "/" cwd))))
+      (expand-file-name subdir (locate-user-emacs-file (concat "agent-shell/" sanitized)))))
+
+  (setopt agent-shell-dot-subdir-function #'exc/agent-shell-dot-subdir)
+
+  ;; hide some buffers that agent-shell tries to pop up all the time
+  (add-to-list 'display-buffer-alist
+               '("\\*acp-client-stderr\\*"
+                 (display-buffer-no-window)
+                 (allow-no-window . t)))
+#+end_src
+
+use ~gptel~ for standard chatbots
+
+#+begin_src emacs-lisp 
+  (use-package gptel
+    :config
+    (setq gptel-backend
+          (gptel-make-openai-oauth "ChatGPT"))
+    (setq gptel-default-mode 'org-mode))
 #+end_src
 * Word Processing
 ** Org
