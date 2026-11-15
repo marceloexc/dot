@@ -467,7 +467,7 @@ add minions mode for a non cluttered menu bar
   (use-package minions
     :ensure t
     :config
-    (setq minions-prominent-modes '(org-tidy-mode))
+    (setq minions-prominent-modes '(org-tidy-mode flymake-mode))
     (minions-mode 1))
 #+end_src
 
@@ -616,7 +616,10 @@ use breadcrumb mode
 
 #+begin_src emacs-lisp
   (use-package breadcrumb
-    :hook (eglot--managed-mode . breadcrumb-local-mode))
+    :hook (eglot--managed-mode . breadcrumb-local-mode)
+    :config
+    (setq breadcrumb-project-max-length 0.5
+  		breadcrumb-imenu-crumb-separator " / "))
 #+end_src
 
 And disable the ones that come with the GUI
@@ -903,7 +906,8 @@ Use centaur tabs for the tab bar
                    '("*compile*" "*Minibuf-1*" "*dashboard*" "*Messages*"
                      "*helm*" "*Async-native-compile-log*" "*Compile-Log*"
                      "*xref*" "*httpd*" "*Completions*"))
-           (string-prefix-p "magit-" (buffer-name)))
+           (string-prefix-p "magit-" (buffer-name))
+  		 (string-prefix-p "acp-client" (buffer-name)))
        "Fundamental")
 
       ;; Other star buffers  Tools
@@ -1675,15 +1679,20 @@ Having a web server available within Emacs
 
 
 ** Terminal
-*** eat
 
 #+begin_src emacs-lisp
-  (use-package eat
-    :config
-    (when (eq system-type 'darwin)
-    (define-key eat-semi-char-mode-map (kbd "C-h")  #'eat-self-input)
-    (define-key eat-semi-char-mode-map (kbd "<backspace>") (kbd "C-h")))
-    )
+  (use-package ghostel
+    :hook (after-init . ghostel-status-indicator-mode))
+
+  ;; (use-package ghostel-project
+  ;;   :bind (:map project-prefix-map
+  ;;          ("m" . ghostel-project)
+  ;;          ("M" . ghostel-project-list-buffers))
+  ;;   :config
+  ;;   (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
+  ;;   (add-to-list 'project-switch-commands '(ghostel-project-list-buffers "Ghostel buffers") t)
+  ;;   ;; Have `project-kill-buffers' (C-x p k) kill the project's terminals too
+  ;;   (add-to-list 'project-kill-buffer-conditions '(derived-mode . ghostel-mode)))
 #+end_src
 ** LLMs / Agents
 
@@ -2331,7 +2340,8 @@ Then use general...
         "fr" '(recentf-open :which-key "Open Recent File")
         "fd" '(denote-open-or-create :which-key "Open Denote File")
   	  "fp" '(project-switch-project :which-key "Open project.el Directory")
-  	  "fb" '(list-bookmarks :which-key "Find in Bookmarks")
+  	  "fP" '(project-find-file :which-key "Find File within Project")
+  	  "fb" '(consult-bookmark :which-key "Find in Bookmarks")
   	  
         ;;n for notes (org mode, etc)
         "n" '(:ignore t :which-key "Notes")
