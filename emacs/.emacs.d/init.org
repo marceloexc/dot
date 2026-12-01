@@ -1978,6 +1978,23 @@ and ~org-ros~ for quick screenshots
     :ensure t)
 #+end_src
 
+create a skeleton for each new org mode created
+
+#+begin_src emacs-lisp
+  (define-skeleton my-org-file-frontmatter
+    "Front matter for new org files."
+    nil
+    "#+TITLE: " \n
+    "#+AUTHOR: " user-full-name \n
+    "#+DATE: " (format-time-string "<%Y-%m-%d %a>") "\n\n")
+
+
+  (auto-insert-mode 1)
+  (setq auto-insert 't)
+  (setq auto-insert-query nil)
+  (add-to-list 'auto-insert-alist '("\\.org\\'" . my-org-file-frontmatter))
+#+end_src                             
+
 Create a function to scale down every single image in an org document
 
 #+begin_src emacs-lisp
