@@ -802,23 +802,17 @@ use indent guides when programming!
    #+end_src
 
 ** Dashboard
-Dash board provides a nice welcome.
 
    #+begin_src emacs-lisp
+     (recentf-mode t)
 
-     (use-package dashboard
-       :init 
-       (setq dashboard-projects-backend 'project-el
-             dashboard-banner-logo-title nil
-             dashboard-center-content t
-     		dashboard-filter-agenda-entry 'dashboard-no-filter-agenda
-             dashboard-set-footer nil
-             dashboard-page-separator "\n\n\n"
-             dashboard-items '((bookmarks . 5)
-     						 (projects . 15)
-                              (recents  . 15)))
-       :config
-       (dashboard-setup-startup-hook))
+     (defun my/kill-splash-buffers-on-leave (&rest _)
+       (dolist (name '("*About GNU Emacs*" "*GNU Emacs*"))
+         (when-let ((buf (get-buffer name)))
+           (unless (get-buffer-window buf t)
+             (kill-buffer buf)))))
+
+     (add-hook 'window-buffer-change-functions #'my/kill-splash-buffers-on-leave)
    #+end_src
 
 ** Toolbar & Menubar
