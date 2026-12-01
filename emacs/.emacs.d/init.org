@@ -890,7 +890,12 @@ Use centaur tabs for the tab bar
 
   (use-package modern-tab
     :hook (after-init . modern-tab-line-mode)
-    :config (setq modern-tab-line-auto-hide nil))
+    :config
+    (setq modern-tab-line-auto-hide t)
+    (setopt modern-tab-line-close-glyphs '( "× " "✕ " "x "))
+    :bind
+    ("M-s-<left>" . tab-line-switch-to-prev-tab)
+    ("M-s-<right>" . tab-line-switch-to-next-tab))
 #+end_src
 ** Mode line
 
