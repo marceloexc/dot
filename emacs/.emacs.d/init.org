@@ -1253,10 +1253,11 @@ Fixing macos scrolling....
 
    #+begin_src emacs-lisp
 
-  ;; Consulting completing-read
-  (use-package consult
-    :config
-    (setq consult-preview-key (list :debounce 0.1 'any)))
+     ;; Consulting completing-read
+     (use-package consult
+       :config
+       (setq consult-preview-key (list :debounce 0.1 'any))
+       (add-to-list 'consult-buffer-filter "\\`\\*EGLOT .* events\\*\\'"))
    #+end_src
 
 
