@@ -2128,11 +2128,7 @@ add fragtog support
 use ~pdf-tools~ instead of ~doc-view~
 
 #+begin_src emacs-lisp
-  (when (version<= "30.1" emacs-version)
-    (setq package-vc-allow-build-commands t)
-    (use-package reader
-      :vc (:url "https://codeberg.org/MonadicSheep/emacs-reader"
-           :make "all")))
+  (use-package emureader)
 #+end_src
 ** Markdown
 
