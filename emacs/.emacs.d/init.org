@@ -637,6 +637,29 @@ use nerd-icons instead of all-the-icons (i have some issue with it)
     :defer t
     :hook
     (dired-mode . nerd-icons-dired-mode))
+
+  ;; force the ranges
+  (when (member "Symbols Nerd Font Mono" (font-family-list))
+    (dolist (range '((#xe5fa . #xe6b5)    ; Seti-UI + Custom
+                     (#xe700 . #xe7c5)    ; Devicons
+                     (#xf000 . #xf2e0)    ; Font Awesome
+                     (#xe200 . #xe2a9)    ; Font Awesome Extension
+                     (#xf0001 . #xf1af0)  ; Material Design Icons
+                     (#xe300 . #xe3e3)    ; Weather
+                     (#xf400 . #xf533)    ; Octicons
+                     (#xe0a0 . #xe0a2)    ; Powerline Symbols
+                     (#xe0b0 . #xe0b3)    ; Powerline Symbols
+                     (#xe0a3 . #xe0a3)    ; Powerline Extra Symbols
+                     (#xe0b4 . #xe0c8)    ; Powerline Extra Symbols
+                     (#xe0ca . #xe0ca)    ; Powerline Extra Symbols
+                     (#xe0cc . #xe0d7)    ; Powerline Extra Symbols
+                     (#x23fb . #x23fe)    ; IEC Power Symbols
+                     (#x2b58 . #x2b58)    ; IEC Power Symbols
+                     (#xf300 . #xf375)    ; Font Logos
+                     (#xe000 . #xe00a)    ; Pomicons
+                     (#xea60 . #xec1e)))  ; Codicons
+      (set-fontset-font t range "Symbols Nerd Font Mono" nil 'prepend)))
+
 #+end_src
 
 Compact mode is defined on some parts of the init file...usually it will be placed in ~early-init.el~. If it doesn't exist, we will make sure its not ~void~.
@@ -715,11 +738,9 @@ use indent guides when programming!
                             :box mode-line-box-style))
 
       ;; Centaur tabs fonts
-      (dolist (face '(centaur-tabs-default
-                      centaur-tabs-selected
-                      centaur-tabs-unselected
-                      centaur-tabs-selected-modified
-                      centaur-tabs-unselected-modified))
+      (dolist (face '(tab-line
+                      tab-line-active
+                      tab-line-inactive))
         (set-face-attribute face nil
                             :family family
                             :height height
@@ -865,85 +886,11 @@ On macOS tahoe, the toolbar icons are really tall when we have the "Icon and Lab
 Use centaur tabs for the tab bar
 
 #+begin_src emacs-lisp
-  (use-package centaur-tabs
-    :demand
-    :config
-    (centaur-tabs-mode t)
-    (setq centaur-tabs-show-navigation-buttons t
-          centaur-tabs-set-modified-marker t
-          centaur-tabs-set-bar 'over
-          centaur-tabs-icon-type 'nerd-icons
-          centaur-tabs-label-fixed-length 14
-          centaur-tabs-show-count nil
-          centaur-tabs-style "bar"
-          centaur-tabs-set-icons t
-          centaur-tabs-exclude-buffers '("*Minibuf-1*" "*which-key*" "*InactiveMinibuffer*" "*Inactive Minibuffer*")
-          )
-    (if compact-mode
-  	(setq centaur-tabs-height 20)
-  	(setq centaur-tabs-height 24))
-    :bind
-    ("M-s-<left>" . centaur-tabs-backward)
-    ("M-s-<right>" . centaur-tabs-forward))
+  (global-tab-line-mode 1)
 
-  ;; for some reason, Emacs on windows can just never be able to display icons,
-  ;; so we'll just disable them from showing up
-
-  (when (eq system-type 'windows-nt)
-  	(setq centaur-tabs-set-icons nil
-  		  centaur-tabs-show-navigation-buttons nil))
-
-  (defun my-centaur-tabs-buffer-groups ()
-    "Custom groupings for Centaur Tabs with eglot hidden."
-    (list
-     (cond
-      ;; Hide or isolate eglot buffers
-      ((string-prefix-p "*eglot" (downcase (buffer-name)))
-       "Eglot")
-
-      ;; Explicit utility buffers → Fundamental
-      ((or (member (buffer-name)
-                   '("*compile*" "*Minibuf-1*" "*dashboard*" "*Messages*"
-                     "*helm*" "*Async-native-compile-log*" "*Compile-Log*"
-                     "*xref*" "*httpd*" "*Completions*"))
-           (string-prefix-p "magit-" (buffer-name))
-  		 (string-prefix-p "acp-client" (buffer-name)))
-       "Fundamental")
-
-      ;; Other star buffers  Tools
-      ;; ((string-prefix-p "*" (buffer-name))
-       ;; "Tools")
-
-      ;; everything else goes to main
-      (t "Main"))))
-
-  (defun centaur-tabs-hide-tab (x)
-    "Do no to show buffer X in tabs."
-    (let ((name (format "%s" x)))
-      (or
-       ;; Current window is not dedicated window.
-       (window-dedicated-p (selected-window))
-
-       ;; Buffer name not match below blacklist.
-       (string-prefix-p "*epc" name)
-       (string-prefix-p "*helm" name)
-       (string-prefix-p "*Helm" name)
-       (string-prefix-p "*which" name)
-       (string-prefix-p "*Compile-Log*" name)
-       (string-prefix-p "*lsp" name)
-       (string-prefix-p "*company" name)
-       (string-prefix-p "*Flycheck" name)
-       (string-prefix-p "*tramp" name)
-       (string-prefix-p " *Mini" name)
-       (string-prefix-p "*straight" name)
-       (string-prefix-p "*which-key*" name)
-       (string-prefix-p " *temp" name)
-       (string-prefix-p "*mybuf" name)
-       (string-prefix-p "*Org" name)
-       )))
-
-  (setq centaur-tabs-buffer-groups-function 'my-centaur-tabs-buffer-groups)
-  (setq centaur-tabs-hide-tab-function 'centaur-tabs-hide-tab)
+  (use-package modern-tab
+    :hook (after-init . modern-tab-line-mode)
+    :config (setq modern-tab-line-auto-hide nil))
 #+end_src
 ** Mode line
 
@@ -2336,8 +2283,8 @@ Otherwise, enable CUA on linux
      ("C-`" . other-window)
      ("C-/" . comment-line)
      ("C-n" . make-frame-command)
-     ("C-<home>" . centaur-tabs-backward)
-     ("C-<end>" . centaur-tabs-forward)))
+      ("C-<home>" . tab-line-switch-to-prev-tab)
+      ("C-<end>" . tab-line-switch-to-next-tab)))
 
   (bind-keys
    ("M-o" . other-window))
