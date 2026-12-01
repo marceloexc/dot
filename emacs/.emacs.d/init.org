@@ -1740,65 +1740,69 @@ use ~gptel~ for standard chatbots
   default).
 
   #+begin_src emacs-lisp
-      (require 'org-mouse) ;; enable cool mouse features!
+          (require 'org-mouse) ;; enable cool mouse features!
 
-    ;; Outline-based notes management and organizer
-    (use-package org
-      :ensure t
-      :hook (org-mode . (lambda ()
-                          (org-indent-mode)
-                          (visual-line-mode 1)))
-      :config
-       ;; enable syntax highlighting in code blocks
-      (setq org-src-fontify-natively t
-            org-hide-emphasis-markers t
-            org-pretty-entities t
-            org-startup-folded t
-            org-support-shift-select t
-            org-display-remote-inline-images t
-            org-src-preserve-indentation nil)
-       ;; everything else
+        ;; Outline-based notes management and organizer
+        (use-package org
+          :ensure t
+          :hook (org-mode . (lambda ()
+                              (org-indent-mode)
+                              (visual-line-mode 1)))
+          :config
+           ;; enable syntax highlighting in code blocks
+          (setq org-src-fontify-natively t
+                org-hide-emphasis-markers t
+                org-pretty-entities t
+                org-startup-folded t
+                org-support-shift-select t
+                org-display-remote-inline-images t
+                org-src-preserve-indentation nil)
+           ;; everything else
 
-       (setq org-indirect-buffer-display 'current-window
-             org-enforce-todo-dependencies nil
-    		 org-html-html5-fancy t ; use html5 when exporting
-                  org-fontify-done-headline t
-                  org-fontify-quote-and-verse-blocks t
-                  org-fontify-whole-heading-line t
-                  org-todo-keywords
-                  '((sequence
-                     "TODO(t)"  ; A task that needs doing & is ready to do
-                     "PROJ(p)"  ; A project, which usually contains other tasks
-                     "LOOP(r)"  ; A recurring task
-                     "STRT(s)"  ; A task that is in progress
-                     "WAIT(w)"  ; Something external is holding up this task
-                     "HOLD(h)"  ; This task is paused/on hold because of me
-                     "IDEA(i)"  ; An unconfirmed and unapproved task or notion
-                     "|"
-                     "DONE(d)"  ; Task successfully completed
-                     "KILL(k)") ; Task was cancelled, aborted, or is no longer applicable
-                    (sequence
-                     "[ ](T)"   ; A task that needs doing
-                     "[-](S)"   ; Task is in progress
-                     "[?](W)"   ; Task is being held up or paused
-                     "|"
-                     "[X](D)")  ; Task was completed
-                    (sequence
-                     "|"
-                     "OKAY(o)"
-                     "YES(y)"
-                     "NO(n)"))
-                  ))
+          ;; don't clutter up my documents plz
+          (setq org-preview-latex-image-directory
+              (expand-file-name "ltximg/" user-emacs-directory))
 
-          (custom-theme-set-faces
-               'user
-               `(org-level-3 ((t (:size 17))))
-               `(org-level-2 ((t (:height 1.025 :size 20))))
-               `(org-level-1 ((t (:height 1.05 :size 24)))))
+           (setq org-indirect-buffer-display 'current-window
+                 org-enforce-todo-dependencies nil
+        		 org-html-html5-fancy t ; use html5 when exporting
+                      org-fontify-done-headline t
+                      org-fontify-quote-and-verse-blocks t
+                      org-fontify-whole-heading-line t
+                      org-todo-keywords
+                      '((sequence
+                         "TODO(t)"  ; A task that needs doing & is ready to do
+                         "PROJ(p)"  ; A project, which usually contains other tasks
+                         "LOOP(r)"  ; A recurring task
+                         "STRT(s)"  ; A task that is in progress
+                         "WAIT(w)"  ; Something external is holding up this task
+                         "HOLD(h)"  ; This task is paused/on hold because of me
+                         "IDEA(i)"  ; An unconfirmed and unapproved task or notion
+                         "|"
+                         "DONE(d)"  ; Task successfully completed
+                         "KILL(k)") ; Task was cancelled, aborted, or is no longer applicable
+                        (sequence
+                         "[ ](T)"   ; A task that needs doing
+                         "[-](S)"   ; Task is in progress
+                         "[?](W)"   ; Task is being held up or paused
+                         "|"
+                         "[X](D)")  ; Task was completed
+                        (sequence
+                         "|"
+                         "OKAY(o)"
+                         "YES(y)"
+                         "NO(n)"))
+                      ))
 
-    (custom-set-faces
-     '(org-meta-line ((t (:height 0.8))))
-     '(org-document-info-keyword ((t (:height 0.8)))))
+              (custom-theme-set-faces
+                   'user
+                   `(org-level-3 ((t (:size 17))))
+                   `(org-level-2 ((t (:height 1.025 :size 20))))
+                   `(org-level-1 ((t (:height 1.05 :size 24)))))
+
+        (custom-set-faces
+         '(org-meta-line ((t (:height 0.8))))
+         '(org-document-info-keyword ((t (:height 0.8)))))
 
 
   #+end_src
