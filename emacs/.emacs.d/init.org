@@ -621,27 +621,40 @@ use nerd-icons instead of all-the-icons (i have some issue with it)
     :hook
     (dired-mode . nerd-icons-dired-mode))
 
-  ;; force the ranges
-  (when (member "Symbols Nerd Font Mono" (font-family-list))
-    (dolist (range '((#xe5fa . #xe6b5)    ; Seti-UI + Custom
-                     (#xe700 . #xe7c5)    ; Devicons
-                     (#xf000 . #xf2e0)    ; Font Awesome
-                     (#xe200 . #xe2a9)    ; Font Awesome Extension
-                     (#xf0001 . #xf1af0)  ; Material Design Icons
-                     (#xe300 . #xe3e3)    ; Weather
-                     (#xf400 . #xf533)    ; Octicons
-                     (#xe0a0 . #xe0a2)    ; Powerline Symbols
-                     (#xe0b0 . #xe0b3)    ; Powerline Symbols
-                     (#xe0a3 . #xe0a3)    ; Powerline Extra Symbols
-                     (#xe0b4 . #xe0c8)    ; Powerline Extra Symbols
-                     (#xe0ca . #xe0ca)    ; Powerline Extra Symbols
-                     (#xe0cc . #xe0d7)    ; Powerline Extra Symbols
-                     (#x23fb . #x23fe)    ; IEC Power Symbols
-                     (#x2b58 . #x2b58)    ; IEC Power Symbols
-                     (#xf300 . #xf375)    ; Font Logos
-                     (#xe000 . #xe00a)    ; Pomicons
-                     (#xea60 . #xec1e)))  ; Codicons
-      (set-fontset-font t range "Symbols Nerd Font Mono" nil 'prepend)))
+  (defun my-mac-nerd-icons-set-font (&optional frame)
+    "Use the Nerd Font glyphs in FRAME's active fontset on macOS."
+    (with-selected-frame (or frame (selected-frame))
+      (when (and (display-graphic-p)
+                 (member nerd-icons-font-family (font-family-list)))
+        (nerd-icons-set-font nil (selected-frame)))))
+
+  (if (eq system-type 'darwin)
+      (progn
+        ;; The default fontset does not take priority over Mac font fallback.
+        ;; Wait until the initial frame's font has been set.
+        (add-hook 'window-setup-hook #'my-mac-nerd-icons-set-font)
+        (add-hook 'after-make-frame-functions #'my-mac-nerd-icons-set-font))
+    ;; Keep the existing default fontset mappings on other platforms.
+    (when (member "Symbols Nerd Font Mono" (font-family-list))
+      (dolist (range '((#xe5fa . #xe6b5)    ; Seti-UI + Custom
+                       (#xe700 . #xe7c5)    ; Devicons
+                       (#xf000 . #xf2e0)    ; Font Awesome
+                       (#xe200 . #xe2a9)    ; Font Awesome Extension
+                       (#xf0001 . #xf1af0)  ; Material Design Icons
+                       (#xe300 . #xe3e3)    ; Weather
+                       (#xf400 . #xf533)    ; Octicons
+                       (#xe0a0 . #xe0a2)    ; Powerline Symbols
+                       (#xe0b0 . #xe0b3)    ; Powerline Symbols
+                       (#xe0a3 . #xe0a3)    ; Powerline Extra Symbols
+                       (#xe0b4 . #xe0c8)    ; Powerline Extra Symbols
+                       (#xe0ca . #xe0ca)    ; Powerline Extra Symbols
+                       (#xe0cc . #xe0d7)    ; Powerline Extra Symbols
+                       (#x23fb . #x23fe)    ; IEC Power Symbols
+                       (#x2b58 . #x2b58)    ; IEC Power Symbols
+                       (#xf300 . #xf375)    ; Font Logos
+                       (#xe000 . #xe00a)    ; Pomicons
+                       (#xea60 . #xec1e)))  ; Codicons
+        (set-fontset-font t range "Symbols Nerd Font Mono" nil 'prepend))))
 
 #+end_src
 
@@ -866,7 +879,7 @@ On macOS tahoe, the toolbar icons are really tall when we have the "Icon and Lab
 #+end_src
 ** Tabs
 
-Use centaur tabs for the tab bar
+Use ~modern-tab~ for styling the tab bar
 
 #+begin_src emacs-lisp
   (global-tab-line-mode 1)
@@ -879,6 +892,30 @@ Use centaur tabs for the tab bar
     :bind
     ("M-s-<left>" . tab-line-switch-to-prev-tab)
     ("M-s-<right>" . tab-line-switch-to-next-tab))
+#+end_src
+
+Use ~tabspaces~ for organizing multiple projects together
+
+#+begin_src emacs-lisp
+  (use-package tabspaces
+    ;; use this next line only if you also use straight, otherwise ignore it.
+    ;; :hook (after-init . tabspaces-mode) ;; use this only if you want the minor-mode loaded at startup.
+    :commands (tabspaces-switch-or-create-workspace
+               tabspaces-open-or-create-project-and-workspace)
+    :custom
+    (tabspaces-use-filtered-buffers-as-default t)
+    (tabspaces-default-tab "Default")
+    (tabspaces-remove-to-default t)
+    (tabspaces-include-buffers '("*scratch*"))
+    (tabspaces-initialize-project-with-todo t)
+    ;; (tabspaces-todo-file-name "project-todo.org")
+    ;; sessions
+    (tabspaces-session t)
+    ;; (tabspaces-session-auto-restore t)
+    ;; additional options
+    (tabspaces-fully-resolve-paths t)  ; Resolve relative project paths to absolute
+    (tabspaces-exclude-buffers '("*Messages*" "*Compile-Log*"))  ; Additional buffers to exclude
+    (tab-bar-new-tab-choice "*scratch*"))
 #+end_src
 ** Mode line
 
