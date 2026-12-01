@@ -1004,7 +1004,34 @@ Get a third opinion from treemacs
 
 #+begin_src emacs-lisp
   (use-package neotree
-    :defer t)
+    :defer t
+    :config
+    (setq neo-theme 'nerd-icons)
+    (dolist (face '(neo-banner-face
+                    neo-button-face
+                    neo-dir-link-face
+                    neo-expand-btn-face
+                    neo-file-link-face
+                    neo-header-face
+                    neo-root-dir-face
+                    neo-vc-added-face
+                    neo-vc-conflict-face
+                    neo-vc-default-face
+                    neo-vc-edited-face
+                    neo-vc-ignored-face
+                    neo-vc-missing-face
+                    neo-vc-needs-merge-face
+                    neo-vc-needs-update-face
+                    neo-vc-removed-face
+                    neo-vc-unlocked-changes-face
+                    neo-vc-unregistered-face
+                    neo-vc-up-to-date-face
+                    neo-vc-user-face))
+      (when (facep face)
+        (set-face-attribute
+         face nil
+         :family (face-attribute 'mode-line :family nil 'default)
+         :height (face-attribute 'mode-line :height nil 'default)))))
 #+end_src
 
 ** TODO Theme
