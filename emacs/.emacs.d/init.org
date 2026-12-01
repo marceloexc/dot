@@ -1677,6 +1677,18 @@ Having a web server available within Emacs
   			   '((csharp-mode) . ("csharp-ls"))))
 #+end_src
 
+*** Flutter
+
+#+begin_src emacs-lisp
+  (use-package dart-mode
+    :ensure t
+    :hook (dart-mode . eglot-ensure))
+
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs
+                 '(dart-mode . ("dart" "language-server" "--client-id" "emacs.eglot-dart" "--protocol" "lsp"))))
+
+#+end_src
 
 ** Terminal
 
