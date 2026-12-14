@@ -409,6 +409,10 @@ easy dired hacks...
   (setq dired-kill-when-opening-new-dired-buffer t)
 
   (add-hook 'dired-mode-hook 'visual-line-mode)
+  
+  (define-key dired-mode-map (kbd "o") #'dired-find-file)
+  (define-key dired-mode-map [mouse-2] #'dired-find-file)
+  (define-key dired-mode-map (kbd "RET") #'dired-find-file)
 
   (when (require 'all-the-icons nil t)
     (add-hook 'dired-mode-hook 'all-the-icons-dired-mode))
@@ -570,8 +574,6 @@ Pulsar and ~winpulse~ are two different pulsars. one pulses the line, the other 
       (setq pulsar-highlight-face 'pulsar-yellow))
 
     (use-package winpulse
-      :vc (:url "https://github.com/xenodium/winpulse"
-    			:rev :newest)
       :config
       (winpulse-mode +1))
 #+end_src
@@ -1429,17 +1431,17 @@ There's no really /true/ ~astro-mode~ so we're just using a derived ~web-mode~, 
 Some stuff for JSDoc type hinting...
 
 #+begin_src emacs-lisp
-  (unless (package-installed-p 'jsdoc-font-lock-keywords)
-    (package-vc-install '(jsdoc-font-lock-keywords :vc-backend Git :url "https://github.com/KarimAziev/jsdoc-font-lock-keywords")))
+  ;; (unless (package-installed-p 'jsdoc-font-lock-keywords)
+  ;;   (package-vc-install '(jsdoc-font-lock-keywords :vc-backend Git :url "https://github.com/KarimAziev/jsdoc-font-lock-keywords")))
 
-  (with-eval-after-load "js"
-    (require 'jsdoc-font-lock-keywords)
-    (defvar jsdoc-font-lock-keywords)
-    (dolist (mode '(js-mode))
-      (font-lock-add-keywords mode jsdoc-font-lock-keywords)))
+  ;; (with-eval-after-load "js"
+  ;;   (require 'jsdoc-font-lock-keywords)
+  ;;   (defvar jsdoc-font-lock-keywords)
+  ;;   (dolist (mode '(js-mode))
+  ;;     (font-lock-add-keywords mode jsdoc-font-lock-keywords)))
 
 
-  (use-package jsdoc)
+  ;; (use-package jsdoc)
 #+end_src
 
 PHP!
@@ -1688,6 +1690,7 @@ Having a web server available within Emacs
 
 #+begin_src emacs-lisp
   (use-package ghostel
+    :if (not (eq system-type 'android))
     :hook (after-init . ghostel-status-indicator-mode))
 
   ;; (use-package ghostel-project
@@ -2089,9 +2092,10 @@ set org mode to automaitcally add UUID's to property drawers when exporting to i
 
 Use ~org-timegrid~
 #+begin_src emacs-lisp
-   (use-package org-timegrid
-        :vc (:url "https://github.com/Gleek/org-timegrid"
-      			:rev :newest))
+  (when (executable-find "git")
+    (use-package org-timegrid
+       :vc (:url "https://github.com/Gleek/org-timegrid"
+     			:rev :newest)))
 #+end_src
 
 
@@ -2420,5 +2424,15 @@ If on android, scale the text a bit...
 
 #+begin_src emacs-lisp
   (when (eq system-type 'android)
-    (global-scale-up) (global-scale-up))
+    (setq touch-screen-precision-scroll t 
+          touch-screen-word-select t      
+          touch-screen-extend-selection t 
+          touch-screen-preview-select t))
+#+end_src
+* TODO fix this (project.el stuff)
+
+#+begin_src emacs-lisp
+  (use-package project
+    :config
+    (setq project-vc-extra-root-markers '(".project")))
 #+end_src
