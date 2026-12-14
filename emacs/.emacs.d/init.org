@@ -2379,7 +2379,7 @@ Then use general...
         "nm" '(easy-hugo-menu :which-key "Open Easy Hugo Menu")
         "nt" '(org-todo :which-key "Set TODO Keyword")
         "nd" '(org-deadline :which-key "Set Org Deadline")
-  	  "ni" '(org-toggle-inline-images :which-key "Toggle Inline Images")
+  	  "ni" '(org-link-preview-region :which-key "Toggle Inline Images")
         "ne" '(org-emphasize :which-key "Emphasize selected text")
         "nl" '(org-insert-link :whick-key "Insert Org Link")
 
