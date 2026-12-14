@@ -454,7 +454,7 @@ add minions mode for a non cluttered menu bar
   (use-package minions
     :ensure t
     :config
-    (setq minions-prominent-modes '(org-tidy-mode flymake-mode))
+    (setq minions-prominent-modes '(org-tidy-mode flymake-mode text-scale-mode))
     (minions-mode 1))
 #+end_src
 
@@ -878,16 +878,17 @@ On macOS tahoe, the toolbar icons are really tall when we have the "Icon and Lab
 Use ~modern-tab~ for styling the tab bar
 
 #+begin_src emacs-lisp
-  (global-tab-line-mode 1)
-
-  (use-package modern-tab
+  (when (not (eq system-type 'android))
+    (global-tab-line-mode 1)
+    (use-package modern-tab
     :hook (after-init . modern-tab-line-mode)
     :config
     (setq modern-tab-line-auto-hide t)
     (setopt modern-tab-line-close-glyphs '( "× " "✕ " "x "))
     :bind
     ("M-s-<left>" . tab-line-switch-to-prev-tab)
-    ("M-s-<right>" . tab-line-switch-to-next-tab))
+    ("M-s-<right>" . tab-line-switch-to-next-tab)))
+
 #+end_src
 
 Use ~tabspaces~ for organizing multiple projects together
@@ -2093,9 +2094,11 @@ set org mode to automaitcally add UUID's to property drawers when exporting to i
 Use ~org-timegrid~
 #+begin_src emacs-lisp
   (when (executable-find "git")
-    (use-package org-timegrid
-       :vc (:url "https://github.com/Gleek/org-timegrid"
-     			:rev :newest)))
+    (unless (package-installed-p 'org-timegrid)
+      (package-vc-install
+       '(org-timegrid
+         :url "https://github.com/Gleek/org-timegrid")))
+    (require 'org-timegrid))
 #+end_src
 
 
@@ -2249,6 +2252,7 @@ TODO <insert here>
 
 Otherwise, enable CUA on linux
 #+begin_src emacs-lisp
+  (setq cua-delete-copy-to-register-0 nil)
   (cua-mode t)
   (setq cua-auto-tabify-rectanlges nil)
   (transient-mark-mode 1)
